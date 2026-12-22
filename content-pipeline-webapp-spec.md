@@ -10,7 +10,7 @@
 
 1. 開啟網頁 → 新聞流列出各來源最新巨人隊新聞（標題＋AI 摘要＋評分）
 2. 點擊文章 → 進入文章頁，自動經 n8n 代理抓取全文；抓取失敗或內容殘缺 → 顯示手動貼上輸入區
-3. 點「翻譯」→ 送 OpenAI GPT-5 串流翻譯成繁體中文（台灣用語）
+3. 點「翻譯」→ 送 OpenAI GPT-6.2 Sol 串流翻譯成繁體中文（台灣用語）
 4. 翻譯完成 → 選「略過」（該新聞標記結案）或「儲存為素材」
 5. 儲存為素材 → 原文＋翻譯存入素材庫，可加多個標籤（如：交易傳聞、Chapman、農場）
 6. 素材庫勾選一或多份素材 →「開始寫文章」→ 寫作工作台以「部落格文章助手」instructions 為 system prompt，與使用者多輪互動完成文章
@@ -21,7 +21,7 @@ FB 貼文階段本期不做（維持在 claude.ai），資料結構預留欄位�
 
 ```
 n8n RSS workflow（不變）──寫入──▶ Firestore ◀──讀寫──▶ React 前端（GitHub Pages）
-n8n Webhook「抓全文」◀──代理請求── 前端                前端 ──串流──▶ OpenAI API（GPT-5）
+n8n Webhook「抓全文」◀──代理請求── 前端                前端 ──串流──▶ OpenAI API（GPT-6.2 Sol）
 ```
 
 - Firebase：Firestore＋Auth（Google 登入、UID 白名單），Spark 免費方案
@@ -114,7 +114,7 @@ n8n 走 service account（IAM），不受規則限制。
 - 抓取中顯示 skeleton；失敗或回傳字數 < 500 → 顯示警示＋「手動貼上全文」textarea（貼上存為 fullText）
 - 版面：上方標題＋來源＋「開啟原文」；內文區可切換「原文｜譯文｜對照」三種檢視
 - 主要動作列（固定底部）：
-  - **翻譯**：以 translatorInstructions 為 system prompt，fullText 為 user message，GPT-5 串流輸出到譯文區，完成後存回 `translation`
+  - **翻譯**：以 translatorInstructions 為 system prompt，fullText 為 user message，GPT-6.2 Sol 串流輸出到譯文區，完成後存回 `translation`
   - 翻譯完成後動作列變為：**略過**（state='skipped'，返回新聞流）｜**儲存為素材**
 - 儲存為素材 → Modal：標籤輸入（既有標籤 chips 可點選＋自由輸入新標籤）、備註 → 建立 material、article.state='saved'
 
@@ -127,7 +127,7 @@ n8n 走 service account（IAM），不受規則限制。
 ### 5.4 寫作工作台 `/write/:sessionId`
 - 聊天介面：system prompt = blogInstructions；首則 user message 由系統組裝：
   「以下是本次寫作素材：【素材1標題】譯文全文…【素材2…】。請先根據素材提出 2–3 個主題與大綱建議，與我討論後再動筆。」
-- GPT-5 串流回覆；輸入框支援多行；每輪訊息即時寫回 session.messages（斷線可續）
+- GPT-6.2 Sol 串流回覆；輸入框支援多行；每輪訊息即時寫回 session.messages（斷線可續）
 - 側欄（桌面）／頂部抽屜（手機）：本次素材清單可點開對照
 - 工具列：「存為定稿」（把指定的 assistant 訊息存進 finalDraft、status='done'）、「複製全文」
 - `/write` 列表頁：所有 sessions（進行中／已完成），可繼續舊對話
@@ -136,14 +136,14 @@ n8n 走 service account（IAM），不受規則限制。
 - OpenAI API key（localStorage，欄位遮罩）
 - translatorInstructions / blogInstructions 兩個大 textarea（存 Firestore，附「字數／預估 token」提示）
 - fetchWebhookUrl
-- 連線測試按鈕（打一個最小 GPT-5 請求驗證 key）
+- 連線測試按鈕（打一個最小 GPT-6.2 Sol 請求驗證 key）
 
 ## 6. OpenAI 呼叫規範
 
 - 端點 `POST https://api.openai.com/v1/chat/completions`，`stream: true`
-- 翻譯：`model: 'gpt-5', reasoning_effort: 'minimal'`（翻譯不需推理，求快）
-- 寫作：`model: 'gpt-5'`（預設 effort，重品質）
-- GPT-5 不接受自訂 temperature，一律不帶
+- 翻譯：`model: 'gpt-6.2-sol', reasoning_effort: 'low'`（翻譯不需推理，求快）
+- 寫作：`model: 'gpt-6.2-sol', reasoning_effort: 'high'`（重品質）
+- GPT-6.2 Sol 不接受 `none`／`minimal` effort，也不帶自訂 temperature
 - 寫作對話每輪傳完整 messages（instructions＋素材＋歷史）；session 過長（>50k 字）時 UI 提示開新 session
 - 錯誤處理：401 → 導向設定頁；429/5xx → toast 重試按鈕；串流中斷 → 保留已收到內容
 
@@ -159,7 +159,7 @@ n8n 走 service account（IAM），不受規則限制。
 - **Phase 0 初始化**：Vite+React+TS、Tailwind、router、資料夾結構、config placeholder、README（Firebase 與 n8n 設定步驟）。驗收：dev server 三分頁空殼可切換。
 - **Phase 1 Firebase＋新聞流**：auth 白名單、articles 訂閱、新聞流列表＋篩選＋略過＋手動新增。驗收：n8n 測試寫入一筆，畫面即時出現。
 - **Phase 2 文章頁與抓全文**：文章頁、webhook 代理呼叫、快取、失敗手貼 fallback、三檢視切換。驗收：一篇可自動抓、一篇付費牆走手貼。
-- **Phase 3 翻譯**：設定頁（key＋instructions）、GPT-5 串流翻譯、略過／儲存為素材＋標籤 Modal。驗收：完整走完步驟 2–5。
+- **Phase 3 翻譯**：設定頁（key＋instructions）、GPT-6.2 Sol 串流翻譯、略過／儲存為素材＋標籤 Modal。驗收：完整走完步驟 2–5。
 - **Phase 4 素材庫**：列表、標籤篩選、詳情編輯、多選。驗收：標籤管理順手。
 - **Phase 5 寫作工作台**：session 建立、聊天串流、素材側欄、定稿與複製、session 列表續聊。驗收：用真素材完成一篇文章草稿。
 - **Phase 6 部署**：GitHub Actions → GitHub Pages（SPA 路由 404 fallback 處理）、n8n 正式切換。驗收：手機用正式網址走完整流程。

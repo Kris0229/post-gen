@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { getMaterialsByIds } from '../services/materials';
 import { saveFinalDraft, subscribeToSession, updateSessionMessages } from '../services/sessions';
 import { getConfig } from '../services/settings';
-import { OpenAIError, streamChatCompletion } from '../lib/openai';
+import { OpenAIError, streamChatCompletion, WRITING_MODEL } from '../lib/openai';
 import SessionMaterialsPanel from '../components/SessionMaterialsPanel';
 import type { ChatMessage, Material, Session } from '../types';
 
@@ -79,7 +79,7 @@ export default function WriteSessionPage() {
     try {
       for await (const chunk of streamChatCompletion({
         apiKey: config.apiKey,
-        model: 'gpt-5.2',
+        model: WRITING_MODEL,
         reasoningEffort: 'high',
         messages: [
           { role: 'system', content: config.blogInstructions },

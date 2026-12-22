@@ -12,7 +12,7 @@ import {
   MIN_FULLTEXT_CHARS,
 } from '../services/fetchFullText';
 import { getConfig } from '../services/settings';
-import { OpenAIError, streamChatCompletion } from '../lib/openai';
+import { OpenAIError, streamChatCompletion, TRANSLATION_MODEL } from '../lib/openai';
 import { sourceColor } from '../lib/format';
 import SaveMaterialModal from '../components/SaveMaterialModal';
 import type { Article } from '../types';
@@ -101,8 +101,8 @@ export default function ArticlePage() {
     try {
       for await (const chunk of streamChatCompletion({
         apiKey: config.apiKey,
-        model: 'gpt-5',
-        reasoningEffort: 'minimal',
+        model: TRANSLATION_MODEL,
+        reasoningEffort: 'low',
         messages: [
           { role: 'system', content: config.translatorInstructions },
           { role: 'user', content: article.fullText },
