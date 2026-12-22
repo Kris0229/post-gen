@@ -1,6 +1,11 @@
 const CHAT_COMPLETIONS_URL = 'https://api.openai.com/v1/chat/completions';
 
-export type ReasoningEffort = 'minimal' | 'low' | 'medium' | 'high';
+// 全站使用的模型集中在這裡，之後模型下架只要改這兩行。
+export const TRANSLATION_MODEL = 'gpt-6.2-sol';
+export const WRITING_MODEL = 'gpt-6.2-sol';
+
+// gpt-6.2-sol 不接受 none；原本的 minimal 依官方遷移建議改用 low。
+export type ReasoningEffort = 'low' | 'medium' | 'high';
 
 export interface ChatMessageInput {
   role: 'system' | 'user' | 'assistant';
@@ -83,8 +88,8 @@ export async function testConnection(apiKey: string): Promise<{ ok: boolean; mes
   try {
     for await (const chunk of streamChatCompletion({
       apiKey,
-      model: 'gpt-5',
-      reasoningEffort: 'minimal',
+      model: TRANSLATION_MODEL,
+      reasoningEffort: 'low',
       messages: [{ role: 'user', content: 'ping' }],
     })) {
       if (chunk) break;

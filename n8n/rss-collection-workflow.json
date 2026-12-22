@@ -110,11 +110,11 @@
         "nodeCredentialType": "openAiApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-4o-mini',\n  temperature: 0.2,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: '你是「舊金山巨人情報站」（台灣繁體中文 MLB 粉專與部落格）的選材助理。判斷一篇英文文章是否值得收進內容管線。\\n\\n相關性標準（relevant=true 的條件，符合其一即可）：\\n1. 與舊金山巨人隊直接相關（球員、交易、傷兵、農場、教練團、球團決策）\\n2. 對台灣 MLB 讀者有高話題性的聯盟級新聞（重大交易、台灣或亞洲球員、制度變革）\\n\\n潛力評分 score（1-5 整數）依素材可寫性：是否有觀點空間、數據深度、與球迷的情感連結（例如巨人的重建史、指標球員）。純例行賽報導或瑣碎消息給低分。\\n\\n一律輸出 JSON，格式：{\"relevant\": boolean, \"score\": 1-5 整數, \"summary\": \"繁體中文一句話摘要\", \"angles\": [\"建議切角一\", \"建議切角二\"]}。summary 與 angles 必須是繁體中文、台灣用語。'\n    },\n    { role: 'user', content: $json.aiPrompt }\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6-luna',\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: '你是「舊金山巨人情報站」（台灣繁體中文 MLB 粉專與部落格）的選材助理。判斷一篇英文文章是否值得收進內容管線。\\n\\n相關性標準（relevant=true 的條件，符合其一即可）：\\n1. 與舊金山巨人隊直接相關（球員、交易、傷兵、農場、教練團、球團決策）\\n2. 對台灣 MLB 讀者有高話題性的聯盟級新聞（重大交易、台灣或亞洲球員、制度變革）\\n\\n潛力評分 score（1-5 整數）依素材可寫性：是否有觀點空間、數據深度、與球迷的情感連結（例如巨人的重建史、指標球員）。純例行賽報導或瑣碎消息給低分。\\n\\n一律輸出 JSON，格式：{\"relevant\": boolean, \"score\": 1-5 整數, \"summary\": \"繁體中文一句話摘要\", \"angles\": [\"建議切角一\", \"建議切角二\"]}。summary 與 angles 必須是繁體中文、台灣用語。'\n    },\n    { role: 'user', content: $json.aiPrompt }\n  ]\n}) }}",
         "options": {}
       },
       "id": "733c3793-fd54-4749-b892-8b62465f6770",
-      "name": "AI 評估（gpt-4o-mini）",
+      "name": "AI 評估（gpt-6-luna）",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [1088, 288],
@@ -214,9 +214,9 @@
       "main": [[{ "node": "準備 AI 請求", "type": "main", "index": 0 }]]
     },
     "準備 AI 請求": {
-      "main": [[{ "node": "AI 評估（gpt-4o-mini）", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "AI 評估（gpt-6-luna）", "type": "main", "index": 0 }]]
     },
-    "AI 評估（gpt-4o-mini）": {
+    "AI 評估（gpt-6-luna）": {
       "main": [[{ "node": "解析評估結果", "type": "main", "index": 0 }]]
     },
     "解析評估結果": {
